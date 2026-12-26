@@ -1,0 +1,12 @@
+# TDBRAIN data is under a Data Use Agreement: never commit it
+data/
+*.bdf
+*.tsv
+*.xlsx
+*.csv
+*.zip
+
+# Python
+__pycache__/
+.ipynb_checkpoints/
+.env
