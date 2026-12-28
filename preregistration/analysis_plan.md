@@ -8,7 +8,9 @@
 |---|---|
 | Sample counts from the participant sheet | Any association between HEP, RMSSD and questionnaire scores |
 | Channel lists for 1,285 eyes-closed recordings | Any HEP extraction |
-| ECG signal quality and RMSSD in 20 random recordings (seed 1) | Scoring of NEO-FFI scales |
+| ECG signal quality and RMSSD in 20 random recordings (seed 1) | NEO-FFI scale scores related to any other variable |
+
+On 2026-12-28, correlations between NEO-FFI items (869 first-session participants with all 60 items) were inspected to check reverse coding. No item was related to EEG or ECG.
 
 The ECG rules in section 4 were chosen after this 20-recording signal check.
 
@@ -64,7 +66,7 @@ Ordinary least squares with HC3 robust standard errors. Continuous variables are
 - Moderation effects are usually smaller than this: Aguinis et al. (2005) found a median f squared of 0.002 for categorical moderators. A conclusion of equivalence does not exclude effects of that size.
 - The bound applies to the observed coefficient. Measurement error shrinks it: in the simulation a true value of 0.10 is observed as about 0.06 to 0.07.
 
-**Scores.** NEO-FFI Neuroticism: items 1, 6, 11, 16, 21, 26, 31, 36, 41, 46, 51, 56, with 1, 16, 31 and 46 reverse-scored. Conscientiousness: items 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, with 15, 30, 45 and 55 reverse-scored. The key and whether TDBRAIN items are already reversed must be verified against the manual and dataset documentation before registration.
+**Scores.** NEO-FFI Neuroticism: items 1, 6, 11, 16, 21, 26, 31, 36, 41, 46, 51, 56, with 1, 16, 31 and 46 reverse-scored. Conscientiousness: items 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, with 15, 30, 45 and 55 reverse-scored. Responses are coded 1 to 5 and reverse-scored items are not yet reversed in TDBRAIN (all of them correlated negatively with the direct items of their scale, and all direct items positively), so they are recoded as 6 minus the response. The item key itself must still be verified against the manual before registration.
 
 **Missing data.** Complete cases only; all 60 NEO-FFI items are required.
 
