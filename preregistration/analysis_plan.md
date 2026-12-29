@@ -14,6 +14,8 @@ On 2026-12-28, correlations between NEO-FFI items (869 first-session participant
 
 The ECG rules in section 4 were chosen after this 20-recording signal check.
 
+The extraction and analysis code (`hep_extract.py`, `h1_analysis.py`) was written on 2026-12-29 and tested on synthetic data only. An earlier draft used the phase-statistics method (`ctps`) to select cardiac components. In synthetic data with a known heartbeat-locked signal it removed over 90% of that signal, so it was replaced by the correlation method, which kept most of it while reducing the simulated cardiac field artefact.
+
 ## 2. Question and hypotheses
 
 **H1 (confirmatory).** In adults from a heterogeneous clinical dataset, the association between HEP amplitude and neuroticism is more negative at higher resting RMSSD.
@@ -43,7 +45,7 @@ The predicted direction rests on weak, preliminary evidence.
 
 - **Reference:** linked mastoids, as recorded.
 - **Filter:** 0.1 to 30 Hz. ICA is fitted on a copy high-passed at 1 Hz.
-- **ICA:** remove ocular components (MNE `find_bads_eog`) and cardiac components (MNE `find_bads_ecg`, method `ctps`), default thresholds, at most 2 cardiac components.
+- **ICA:** remove ocular components (MNE `find_bads_eog`) and cardiac components (MNE `find_bads_ecg`, method `correlation`: absolute Pearson correlation between the component and `Erbs` of at least 0.5). Default threshold for ocular components; at most 2 cardiac components (highest scores). ICA algorithm FastICA, random seed 1. The ocular reference signals are the bipolar derivations `VPVA` minus `VNVB` and `HPHL` minus `HNHR`.
 - **Epochs:** -200 to 600 ms around the R peak, no baseline correction. Reject epochs exceeding 150 microvolts peak to peak at the analysis channels.
 - **HEP measure:** signed mean amplitude, 400 to 500 ms, averaged over Fz, FCz, Cz, F4 and FC4.
 - **Overlap rule:** keep a beat only if the following RR interval is at least 700 ms. This criterion is intended to reduce potential contamination from the subsequent cardiac cycle, including the next P wave. It does not guarantee complete elimination of such overlap.
@@ -91,7 +93,7 @@ If split-half reliability of the HEP is below .60, the H1 result is reported as 
 
 These checks assess measurement validity and artefact sensitivity. They do not replace or modify the primary H1 test. Checks 1 to 3 use no questionnaire data and are run before H1.
 
-1. **ICA effect.** Compare grand-average HEP waveforms and 400 to 500 ms topographies before and after ICA component removal. Report the distribution across participants of the change in ROI amplitude and of the number of components removed, so that opposite changes are not hidden by averaging.
+1. **ICA effect.** Compare grand-average HEP waveforms and 400 to 500 ms topographies before and after ICA component removal. Report the distribution across participants of the change in ROI amplitude and of the number of components removed, so that opposite changes are not hidden by averaging. Before and after are computed on the same retained beats.
 2. **Surrogate R peaks.** In each recording, shift the whole R-peak series, with its beat-retention flags, circularly by a random offset of at least 10 s. Redraw offsets for which the median distance from surrogate to nearest true R peak is below 100 ms. Discard events whose epoch crosses the recording boundary and apply the same amplitude rejection. In replicate k, average each participant's surrogate epochs, then average across participants. Use 1,000 replicates (seed 1), the same participant set in every replicate, and the same epoch rejection criteria as the observed analysis. Report where the observed group-mean ROI amplitude at 400 to 500 ms falls in this distribution, with a two-sided Monte Carlo p value computed with the add-one rule. This is a diagnostic of time-locking; it cannot separate neural activity from cardiac field artefact.
 3. **ECG and HEP waveform-shape similarity (descriptive only; not a measure of artefact).** Pearson correlation between each participant's mean HEP (ROI average) and mean ECG waveform: over -200 to 600 ms (primary descriptive measure) and over 400 to 500 ms (secondary). Report median and interquartile range. Scalp EEG and the `Erbs` ECG are not the same spatial signal, so neither low nor high similarity proves or excludes cardiac contamination. No participant is excluded on it.
 4. **ECG window covariate.** Repeat the H1 model adding ECG_window_amplitude: the signed mean `Erbs` amplitude at 400 to 500 ms (same inversion and filter, averaged over retained beats, in microvolts). It is added to ECG_R_amplitude, not substituted for it. Report the correlation between the two and their variance inflation factors.
@@ -130,6 +132,7 @@ A plausible final N is about 550 (range 450 to 650), based on the upper bound of
 
 - The 700 ms rule removes people with fast heart rates. In the 20-recording check, 3 of 19 usable recordings had 69% or more of beats below 700 ms. This can narrow the RMSSD range and bias the moderator. After registration, excluded and included participants will be compared on age, sex, heart rate, lnRMSSD and neuroticism.
 - 26 EEG channels limit ICA separation of the cardiac field artefact.
+- Cardiac components that correlate weakly with `Erbs` are not removed, so some cardiac field artefact is likely to remain.
 - RMSSD comes from a recording of about 2 minutes.
 - Cross-sectional data do not support causal claims.
 - Medication and diagnosis information is incomplete.
@@ -151,7 +154,7 @@ Most numerical rules in this plan are decisions of this study. No validated stan
 | Following RR of at least 700 ms | Study decision |
 | 150 microvolt rejection limit | Study decision. Reported limits range from 30 to 300 microvolts, most often 100 (Virjee et al., 2026) |
 | At least 50 epochs | Study decision. No consensus minimum exists (Virjee et al., 2026) |
-| Removal of cardiac ICA components | Common practice with known limits (Virjee et al., 2026; Steinfath et al., 2025). The `ctps` method follows Dammers et al. (2008) |
+| Removal of cardiac ICA components | Common practice with known limits (Virjee et al., 2026; Steinfath et al., 2025). The correlation method and the 0.5 threshold are study decisions, based on synthetic data |
 | At most 2 cardiac components | Study decision; within the 1 to 3 reported by Steinfath et al. (2025) |
 | Surrogate R peaks | Used in part of the literature (Steinfath et al., 2025); 1,000 replicates and the 10 s offset are study decisions |
 | Split-half reliability of .60 | Study decision |
@@ -159,7 +162,6 @@ Most numerical rules in this plan are decisions of this study. No validated stan
 ### References
 
 - Aguinis, H., Beaty, J. C., Boik, R. J., and Pierce, C. A. (2005). Effect size and power in assessing moderating effects of categorical variables using multiple regression: a 30-year review. Journal of Applied Psychology, 90, 94-107.
-- Dammers, J., Schiek, M., Boers, F., et al. (2008). Integration of amplitude and phase statistics for complete artifact removal in independent components of neuromagnetic recordings. IEEE Transactions on Biomedical Engineering, 55, 2353-2362.
 - Gignac, G. E., and Szodorai, E. T. (2016). Effect size guidelines for individual differences researchers. Personality and Individual Differences, 102, 74-78.
 - Munoz, M. L., van Roon, A., Riese, H., et al. (2015). Validity of (ultra-)short recordings for heart rate variability measurements. PLoS ONE, 10, e0138921.
 - Orphanidou, C., Bonnici, T., Charlton, P., et al. (2015). Signal-quality indices for the electrocardiogram and photoplethysmogram. IEEE Journal of Biomedical and Health Informatics, 19, 832-838.
