@@ -137,3 +137,31 @@ A plausible final N is about 550 (range 450 to 650), based on the upper bound of
 ## 11. Data statement
 
 TDBRAIN data are used under a Data Use Agreement. No data, participant identifiers or participant-level figures are stored in this repository.
+
+## 12. Basis for thresholds and references
+
+Most numerical rules in this plan are decisions of this study. No validated standard was found for them in a brief, non-systematic search (2026-12-29).
+
+| Choice | Basis |
+|---|---|
+| RR limits 300 and 2,000 ms, 30% deviation from a median of 11, 5% flagged, 60 valid intervals | Study decision |
+| QRS similarity 0.90 | Study decision. Template matching as a signal quality measure follows the general approach of Orphanidou et al. (2015); the value is not taken from it |
+| RMSSD from about 2 minutes | Munoz et al. (2015) reported near-perfect agreement of 120 s RMSSD with 4 to 5 minute recordings (finger pressure device, not ECG) |
+| HEP window 400 to 500 ms | Study decision. Reviews report no consensus window; most analyses fall between 200 and 600 ms (Steinfath et al., 2025; Virjee et al., 2026) |
+| Following RR of at least 700 ms | Study decision |
+| 150 microvolt rejection limit | Study decision. Reported limits range from 30 to 300 microvolts, most often 100 (Virjee et al., 2026) |
+| At least 50 epochs | Study decision. No consensus minimum exists (Virjee et al., 2026) |
+| Removal of cardiac ICA components | Common practice with known limits (Virjee et al., 2026; Steinfath et al., 2025). The `ctps` method follows Dammers et al. (2008) |
+| At most 2 cardiac components | Study decision; within the 1 to 3 reported by Steinfath et al. (2025) |
+| Surrogate R peaks | Used in part of the literature (Steinfath et al., 2025); 1,000 replicates and the 10 s offset are study decisions |
+| Split-half reliability of .60 | Study decision |
+
+### References
+
+- Aguinis, H., Beaty, J. C., Boik, R. J., and Pierce, C. A. (2005). Effect size and power in assessing moderating effects of categorical variables using multiple regression: a 30-year review. Journal of Applied Psychology, 90, 94-107.
+- Dammers, J., Schiek, M., Boers, F., et al. (2008). Integration of amplitude and phase statistics for complete artifact removal in independent components of neuromagnetic recordings. IEEE Transactions on Biomedical Engineering, 55, 2353-2362.
+- Gignac, G. E., and Szodorai, E. T. (2016). Effect size guidelines for individual differences researchers. Personality and Individual Differences, 102, 74-78.
+- Munoz, M. L., van Roon, A., Riese, H., et al. (2015). Validity of (ultra-)short recordings for heart rate variability measurements. PLoS ONE, 10, e0138921.
+- Orphanidou, C., Bonnici, T., Charlton, P., et al. (2015). Signal-quality indices for the electrocardiogram and photoplethysmogram. IEEE Journal of Biomedical and Health Informatics, 19, 832-838.
+- Steinfath, P., et al. (2025). Heartbeat-evoked responses in M/EEG: a systematic review of methods with suggestions for analysis and reporting. bioRxiv, 10.1101/2025.08.08.668923 (preprint).
+- Virjee, R.-I., Kandasamy, R., Garfinkel, S. N., Carmichael, D. W., and Yogarajah, M. (2026). Review of methods to derive the heartbeat-evoked potential: past practices and future directions. Social Cognitive and Affective Neuroscience, 21, nsag057.
