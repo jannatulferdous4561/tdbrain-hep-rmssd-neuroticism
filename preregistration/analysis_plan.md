@@ -66,7 +66,7 @@ Ordinary least squares with HC3 robust standard errors. Continuous variables are
 - Moderation effects are usually smaller than this: Aguinis et al. (2005) found a median f squared of 0.002 for categorical moderators. A conclusion of equivalence does not exclude effects of that size.
 - The bound applies to the observed coefficient. Measurement error shrinks it: in the simulation a true value of 0.10 is observed as about 0.06 to 0.07.
 
-**Scores.** NEO-FFI Neuroticism: items 1, 6, 11, 16, 21, 26, 31, 36, 41, 46, 51, 56, with 1, 16, 31 and 46 reverse-scored. Conscientiousness: items 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, with 15, 30, 45 and 55 reverse-scored. Responses are coded 1 to 5 and reverse-scored items are not yet reversed in TDBRAIN (all of them correlated negatively with the direct items of their scale, and all direct items positively), so they are recoded as 6 minus the response. The item key itself must still be verified against the manual before registration.
+**Scores.** NEO-FFI Neuroticism: items 1, 6, 11, 16, 21, 26, 31, 36, 41, 46, 51, 56, with 1, 16, 31 and 46 reverse-scored. Conscientiousness: items 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, with 15, 30, 45 and 55 reverse-scored. Responses are coded 1 to 5 and reverse-scored items are not yet reversed in TDBRAIN (all of them correlated negatively with the direct items of their scale, and all direct items positively), so they are recoded as 6 minus the response. Scale membership and reverse keying match the item numbers published by Saucier (1998) for both scales (checked 2026-12-29); the publisher's manual has not been consulted. It is assumed that the questionnaire version used in TDBRAIN keeps the standard item order, which the item correlations are consistent with.
 
 **Missing data.** Complete cases only; all 60 NEO-FFI items are required.
 
@@ -163,5 +163,6 @@ Most numerical rules in this plan are decisions of this study. No validated stan
 - Gignac, G. E., and Szodorai, E. T. (2016). Effect size guidelines for individual differences researchers. Personality and Individual Differences, 102, 74-78.
 - Munoz, M. L., van Roon, A., Riese, H., et al. (2015). Validity of (ultra-)short recordings for heart rate variability measurements. PLoS ONE, 10, e0138921.
 - Orphanidou, C., Bonnici, T., Charlton, P., et al. (2015). Signal-quality indices for the electrocardiogram and photoplethysmogram. IEEE Journal of Biomedical and Health Informatics, 19, 832-838.
+- Saucier, G. (1998). Replicable item-cluster subcomponents in the NEO Five-Factor Inventory. Journal of Personality Assessment, 70, 263-276.
 - Steinfath, P., et al. (2025). Heartbeat-evoked responses in M/EEG: a systematic review of methods with suggestions for analysis and reporting. bioRxiv, 10.1101/2025.08.08.668923 (preprint).
 - Virjee, R.-I., Kandasamy, R., Garfinkel, S. N., Carmichael, D. W., and Yogarajah, M. (2026). Review of methods to derive the heartbeat-evoked potential: past practices and future directions. Social Cognitive and Affective Neuroscience, 21, nsag057.
