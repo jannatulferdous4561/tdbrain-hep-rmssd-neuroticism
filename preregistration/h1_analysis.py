@@ -30,6 +30,8 @@ def z(x):
 def fit(y, X):
     """Ordinary least squares with HC3 standard errors."""
     A = X.to_numpy(float)
+    if np.linalg.matrix_rank(A) < A.shape[1]:
+        raise SystemExit(f"Stopped: predictors are collinear or constant: {list(X.columns)}")
     inverse = np.linalg.inv(A.T @ A)
     beta = inverse @ A.T @ y
     residual = y - A @ beta

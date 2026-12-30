@@ -16,7 +16,7 @@ The ECG rules in section 4 were chosen after this 20-recording signal check.
 
 The extraction and analysis code (`hep_extract.py`, `h1_analysis.py`) was written on 2026-12-29 and tested on synthetic data only. An earlier draft used the phase-statistics method (`ctps`) to select cardiac components. In synthetic data with a known heartbeat-locked signal it removed over 90% of that signal, so it was replaced by the correlation method, which kept most of it while reducing the simulated cardiac field artefact.
 
-No external human researcher has reviewed this plan. An AI system (ChatGPT) commented on an earlier draft without seeing the code.
+No external human researcher has reviewed this plan. AI systems commented on an earlier draft, and then on the plan with the code. Changes made after these comments were tested on synthetic data only.
 
 ## 2. Question and hypotheses
 
@@ -36,8 +36,8 @@ The predicted direction rests on weak, preliminary evidence.
 
 ## 4. ECG processing (eyes-closed rest, about 2 minutes, 500 Hz)
 
-1. **Polarity.** The `Erbs` channel is inverted in every recording, with no per-recording switching. The number of recordings whose largest QRS deflection is still negative after inversion is reported.
-2. **R peaks.** Band-pass 5 to 25 Hz (Butterworth, order 3, zero phase); peak height at least half the median 2-second maximum; minimum distance 0.4 s.
+1. **Polarity.** The `Erbs` channel is inverted in every recording, with no per-recording switching. The number of recordings in which the R peaks are detected on a negative deflection after inversion is reported.
+2. **R peaks.** Band-pass 5 to 25 Hz (Butterworth, order 3, zero phase); peak height at least half the median 2-second maximum; minimum distance 0.4 s. Detection is run on the signal and on its negative; the negative is used only if the median height of its peaks is more than 1.5 times that of the positive peaks. This affects where R peaks are placed, not the stored ECG, which keeps the uniform inversion.
 3. **Recording quality.** Exclude a recording if the median correlation between each QRS complex (100 ms each side) and the median complex is below 0.90.
 4. **Interval artefacts.** Flag an RR interval if it is below 300 ms, above 2,000 ms, or differs by more than 30% from the median of the 11 intervals centred on it (all intervals enter the median; the window is shortened at the start and end of the recording).
 5. Exclude a recording if more than 5% of intervals are flagged or fewer than 60 valid intervals remain.
@@ -47,7 +47,7 @@ The predicted direction rests on weak, preliminary evidence.
 
 - **Reference:** linked mastoids, as recorded.
 - **Filter:** 0.1 to 30 Hz (MNE default zero-phase FIR). ICA is fitted on a copy high-passed at 1 Hz.
-- **ICA:** remove ocular components (MNE `find_bads_eog`) and cardiac components (MNE `find_bads_ecg`, method `correlation`: absolute Pearson correlation between the component and `Erbs` of at least 0.5). Default threshold for ocular components; at most 2 cardiac components (highest scores). ICA algorithm FastICA on the 26 EEG channels, default number of components, random seed 1, at most 1,000 iterations. A recording whose processing fails with an error is excluded and counted in the participant flow. The ocular reference signals are the bipolar derivations `VPVA` minus `VNVB` and `HPHL` minus `HNHR`.
+- **ICA:** remove ocular components (MNE `find_bads_eog`) and cardiac components (MNE `find_bads_ecg`, method `correlation`: absolute Pearson correlation between the component and `Erbs` above 0.5, both band-passed 8 to 16 Hz by the MNE default). Default threshold for ocular components; at most 2 cardiac components (highest scores). ICA algorithm FastICA on the 26 EEG channels, default number of components, random seed 1, at most 1,000 iterations. A recording whose processing fails with an error is excluded and counted in the participant flow. The ocular reference signals are the bipolar derivations `VPVA` minus `VNVB` and `HPHL` minus `HNHR`.
 - **Epochs:** -200 to 600 ms around the R peak, no baseline correction. Reject epochs exceeding 150 microvolts peak to peak at the analysis channels.
 - **HEP measure:** signed mean amplitude, 400 to 500 ms, averaged over Fz, FCz, Cz, F4 and FC4.
 - **Overlap rule:** keep a beat only if the following RR interval is at least 700 ms. This criterion is intended to reduce potential contamination from the subsequent cardiac cycle, including the next P wave. It does not guarantee complete elimination of such overlap.
@@ -151,6 +151,7 @@ Most numerical rules in this plan are decisions of this study. No validated stan
 | Choice | Basis |
 |---|---|
 | RR limits 300 and 2,000 ms, 30% deviation from a median of 11, 5% flagged, 60 valid intervals | Study decision |
+| Negative detection only if its peaks are 1.5 times higher | Study decision, tested on synthetic data |
 | QRS similarity 0.90 | Study decision. Template matching as a signal quality measure follows the general approach of Orphanidou et al. (2015); the value is not taken from it |
 | RMSSD from about 2 minutes | Munoz et al. (2015) reported near-perfect agreement of 120 s RMSSD with 4 to 5 minute recordings (finger pressure device, not ECG) |
 | HEP window 400 to 500 ms | Study decision. Reviews report no consensus window; most analyses fall between 200 and 600 ms (Steinfath et al., 2025; Virjee et al., 2026) |

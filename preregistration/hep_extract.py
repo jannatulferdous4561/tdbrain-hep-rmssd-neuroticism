@@ -36,6 +36,7 @@ VARIANTS = {
     "avgref": (400, 500, 700, False, True),
 }
 MIN_EPOCHS, REJECT_UV, N_SURROGATE, SEED = 50, 150.0, 1000, 1
+NEGATIVE_RATIO = 1.5
 
 
 class Excluded(Exception):
@@ -66,10 +67,9 @@ def number(series):
 
 def eligible_table():
     data = pd.read_excel(find_sheet(), sheet_name="TDBRAIN-V3.2")
-    data = data.sort_values(column(data, "sessid")).drop_duplicates(column(data, "tdbrain_id"))
+    data = data[number(data[column(data, "sessid")]) == 1].drop_duplicates(column(data, "tdbrain_id"))
     items = data[[f"neoFFI_q{i}" for i in range(1, 61)]].apply(number)
-    keep = (number(data[column(data, "age")]) >= 18) & items.notna().all(axis=1) \
-        & (number(data[column(data, "sessid")]) == 1)
+    keep = (number(data[column(data, "age")]) >= 18) & items.notna().all(axis=1)
     return data[keep]
 
 
@@ -79,15 +79,25 @@ def folder_name(participant_id):
 
 
 def find_r_peaks(ecg, fs):
+    """Return the band-passed ECG, the R-peak samples and the detection polarity."""
     sos = butter(3, [5, 25], btype="bandpass", fs=fs, output="sos")
     y = sosfiltfilt(sos, ecg)
     step = int(2 * fs)
-    typical = np.median([y[i:i + step].max() for i in range(0, len(y) - step, step)])
-    peaks, _ = find_peaks(y, height=0.5 * typical, distance=int(0.4 * fs))
-    return y, peaks
+
+    def detect(signal):
+        typical = np.median([signal[i:i + step].max() for i in range(0, len(signal) - step, step)])
+        peaks, found = find_peaks(signal, height=0.5 * typical, distance=int(0.4 * fs))
+        return peaks, np.median(found["peak_heights"]) if len(peaks) else 0.0
+
+    up, up_height = detect(y)
+    down, down_height = detect(-y)
+    # detection only; the stored ECG keeps the uniform inversion
+    if down_height > NEGATIVE_RATIO * up_height:
+        return y, down, -1
+    return y, up, 1
 
 
-def ecg_measures(y, peaks, fs):
+def ecg_measures(y, peaks, fs, polarity):
     if len(peaks) < 10:
         raise Excluded("ecg: too few R peaks")
     half = int(0.1 * fs)
@@ -105,9 +115,8 @@ def ecg_measures(y, peaks, fs):
         raise Excluded("ecg: fewer than 60 valid intervals")
     pairs = valid[1:] & valid[:-1]
     rmssd = float(np.sqrt(np.mean(np.diff(rr)[pairs] ** 2)))
-    largest = np.median([b[np.argmax(np.abs(b))] for b in qrs])
     return {"ln_rmssd": np.log(rmssd), "heart_rate": 60000 / np.median(rr[valid]),
-            "qrs_similarity": similarity, "negative_after_inversion": int(largest < 0),
+            "qrs_similarity": similarity, "negative_after_inversion": int(polarity < 0),
             "percent_rr_below_700": 100 * np.mean(rr < 700)}
 
 
@@ -184,8 +193,8 @@ def surrogate_means(eeg_roi, peaks, retained, fs, rng):
 def process(path, participant_id):
     raw = load_recording(path)
     fs = raw.info["sfreq"]
-    y, peaks = find_r_peaks(raw.get_data(picks=["Erbs"])[0] * 1e6, fs)
-    row = ecg_measures(y, peaks, fs)
+    y, peaks, polarity = find_r_peaks(raw.get_data(picks=["Erbs"])[0] * 1e6, fs)
+    row = ecg_measures(y, peaks, fs, polarity)
     before, after, row["n_eog_components"], row["n_ecg_components"] = clean_with_ica(raw)
     ecg = after.get_data(picks=["Erbs"])[0] * 1e6
     data = {False: after.get_data(picks=EEG) * 1e6}
@@ -267,7 +276,7 @@ def validation_summary(table):
     for name in ["shape_r_full", "shape_r_window"]:
         lines.append(f"{name}, quartiles: "
                      + " ".join(f"{v:.2f}" for v in ok[name].quantile([0.25, 0.5, 0.75])))
-    lines.append("Recordings still negative after inversion: "
+    lines.append("Recordings with R peaks detected on a negative deflection: "
                  f"{int(ok['negative_after_inversion'].sum())}")
     (OUT_DIR / "validation_summary.txt").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
