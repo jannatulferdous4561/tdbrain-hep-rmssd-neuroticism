@@ -108,7 +108,7 @@ These checks assess measurement validity and artefact sensitivity. They do not r
 3. Baseline-corrected epochs.
 4. Average reference.
 5. Excluding participants marked HEALTHY.
-6. DASS-42 subsample, adding depression and anxiety scores as covariates.
+6. DASS-42 subsample, adding depression and anxiety scores as covariates. This analysis is not yet in `h1_analysis.py`; the depression and anxiety items will follow the published DASS-42 key, and the code will be added before this analysis is run.
 7. HEP computed without removing any ICA component, on the same beats.
 8. After registration (exploratory): relation of retained epoch count and proportion to heart rate, lnRMSSD, HEP amplitude and neuroticism. It cannot change the exclusion rules. The percentage of beats with following RR below 700 ms is also reported.
 

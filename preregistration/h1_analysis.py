@@ -111,6 +111,8 @@ def load():
         "conscientiousness": score(people, C_ITEMS),
         "healthy": people.astype(str).apply(lambda c: c.str.upper().eq("HEALTHY")).any(axis=1),
     })
+    if sheet["sex"].dropna().nunique() != 2:
+        raise SystemExit(f"Stopped: expected two sex codes, found {sheet['sex'].value_counts().to_dict()}")
     return features.merge(sheet, on="TDBRAIN_ID", how="inner")
 
 

@@ -104,7 +104,7 @@ def ecg_measures(y, peaks, fs, polarity):
     qrs = np.array([y[p - half:p + half] for p in peaks if p >= half and p + half <= len(y)])
     template = np.median(qrs, axis=0)
     similarity = float(np.median([np.corrcoef(b, template)[0, 1] for b in qrs]))
-    if similarity < 0.90:
+    if not similarity >= 0.90:  # also excludes an undefined (NaN) value
         raise Excluded("ecg: QRS similarity below 0.90")
     rr = np.diff(peaks) / fs * 1000
     local = np.array([np.median(rr[max(0, i - 5):i + 6]) for i in range(len(rr))])
