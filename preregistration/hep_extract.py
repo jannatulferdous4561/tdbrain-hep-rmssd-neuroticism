@@ -8,6 +8,7 @@ The run can be stopped and started again; finished recordings are skipped.
 Outputs contain participant IDs. They stay on this computer and never go to GitHub.
 """
 import csv
+import hashlib
 import zlib
 from pathlib import Path
 
@@ -37,6 +38,8 @@ VARIANTS = {
 }
 MIN_EPOCHS, REJECT_UV, N_SURROGATE, SEED = 50, 150.0, 1000, 1
 NEGATIVE_RATIO = 1.5
+# changes whenever this file is edited, so old and new results are never mixed
+CODE_VERSION = hashlib.sha1(Path(__file__).read_text(encoding="utf-8").encode()).hexdigest()[:10]
 
 
 class Excluded(Exception):
@@ -169,7 +172,8 @@ def surrogate_means(eeg_roi, peaks, retained, fs, rng):
         bad |= (high - low) > REJECT_UV
     total = np.concatenate([[0.0], np.cumsum(eeg_roi.mean(axis=0))])
     a, b = int(round(0.4 * fs)), int(round(0.5 * fs))
-    true = np.sort(peaks)
+    ordered = np.sort(peaks)
+    true = np.concatenate([ordered - n, ordered, ordered + n])  # circular distances
     flagged = peaks[retained]
     means = np.full(N_SURROGATE, np.nan)
     k, tries = 0, 0
@@ -177,7 +181,7 @@ def surrogate_means(eeg_roi, peaks, retained, fs, rng):
         tries += 1
         offset = int(rng.integers(int(10 * fs), n - int(10 * fs)))
         shifted = (peaks + offset) % n
-        right = np.clip(np.searchsorted(true, shifted), 1, len(true) - 1)
+        right = np.searchsorted(true, shifted)
         distance = np.minimum(np.abs(shifted - true[right - 1]), np.abs(true[right] - shifted))
         if np.median(distance) < 0.1 * fs:
             continue
@@ -313,6 +317,9 @@ def main():
     print("Eligible participants:", len(ids))
     table_path = OUT_DIR / "features.csv"
     done = pd.read_csv(table_path).to_dict("records") if table_path.exists() else []
+    if any(str(r.get("code_version")) != CODE_VERSION for r in done):
+        raise SystemExit(f"Stopped: results in {OUT_DIR} were made by a different version of this code. "
+                         "Rename that folder and run again.")
     finished = {str(r["TDBRAIN_ID"]) for r in done if not str(r["status"]).startswith("error")}
     rows = [r for r in done if str(r["TDBRAIN_ID"]) in finished]
     fields = None
@@ -322,7 +329,7 @@ def main():
             continue
         name = folder_name(participant_id)
         path = DATA_ROOT / name / "ses-1" / "eeg" / f"{name}_ses-1_task-restEC_eeg.bdf"
-        row, store = {"TDBRAIN_ID": participant_id}, {}
+        row, store = {"TDBRAIN_ID": participant_id, "code_version": CODE_VERSION}, {}
         try:
             if not path.exists():
                 raise Excluded("no eyes-closed recording")

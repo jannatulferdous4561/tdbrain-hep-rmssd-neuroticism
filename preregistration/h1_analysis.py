@@ -75,6 +75,12 @@ def estimate(data, hep="hep_primary", term="hep_x_rmssd", **options):
             "ci95": (b - half95, b + half95), "X": X, "residual": residual, "cooks": cooks, "y": y}
 
 
+def vif_line(label, X):
+    X = X.drop(columns="intercept")
+    values = np.diag(np.linalg.inv(X.corr().to_numpy()))
+    return f"VIF {label}: " + ", ".join(f"{c}={v:.2f}" for c, v in zip(X.columns, values))
+
+
 def category(r):
     inside = r["ci90"][0] > -0.10 and r["ci90"][1] < 0.10
     if r["p"] < 0.05:
@@ -135,8 +141,8 @@ def main():
             f"{reliability(main_set, 'hep_first', 'hep_second')[0]:.2f}",
             "", "CONFIRMATORY", show("H1", h1), "H1 conclusion: " + verdict]
 
-    out += ["", "EXPLORATORY", show("H2 (three-way)", estimate(
-        main_set, term="hep_x_rmssd_x_consc", moderator=True))]
+    h2 = estimate(main_set, term="hep_x_rmssd_x_consc", moderator=True)
+    out += [vif_line("H1", h1["X"]), "", "EXPLORATORY", show("H2 (three-way)", h2), vif_line("H2", h2["X"])]
     covariate = estimate(main_set, extra=("ecg_window_amplitude",))
     out.append(show("H1 + ECG window covariate", covariate))
     out.append("Cardiac artefact sensitivity: "
@@ -144,9 +150,7 @@ def main():
                   else "conclusion category unchanged"))
     r = main_set[["ecg_r_amplitude", "ecg_window_amplitude"]].corr().iloc[0, 1]
     out.append(f"Correlation between the two ECG covariates: {r:+.2f}")
-    X = covariate["X"].drop(columns="intercept")
-    vif = np.diag(np.linalg.inv(X.corr().to_numpy()))
-    out.append("VIF: " + ", ".join(f"{c}={v:.2f}" for c, v in zip(X.columns, vif)))
+    out.append(vif_line("H1 + ECG window covariate", covariate["X"]))
     for name in VARIANTS:
         if name != "primary":
             subset = data[(data[f"n_{name}"] >= MIN_EPOCHS) & data["ln_rmssd"].notna()]
