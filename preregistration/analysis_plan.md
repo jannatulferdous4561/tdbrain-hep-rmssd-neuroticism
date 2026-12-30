@@ -16,6 +16,8 @@ The ECG rules in section 4 were chosen after this 20-recording signal check.
 
 The extraction and analysis code (`hep_extract.py`, `h1_analysis.py`) was written on 2026-12-29 and tested on synthetic data only. An earlier draft used the phase-statistics method (`ctps`) to select cardiac components. In synthetic data with a known heartbeat-locked signal it removed over 90% of that signal, so it was replaced by the correlation method, which kept most of it while reducing the simulated cardiac field artefact.
 
+No external human researcher has reviewed this plan. An AI system (ChatGPT) commented on an earlier draft without seeing the code.
+
 ## 2. Question and hypotheses
 
 **H1 (confirmatory).** In adults from a heterogeneous clinical dataset, the association between HEP amplitude and neuroticism is more negative at higher resting RMSSD.
@@ -37,20 +39,20 @@ The predicted direction rests on weak, preliminary evidence.
 1. **Polarity.** The `Erbs` channel is inverted in every recording, with no per-recording switching. The number of recordings whose largest QRS deflection is still negative after inversion is reported.
 2. **R peaks.** Band-pass 5 to 25 Hz (Butterworth, order 3, zero phase); peak height at least half the median 2-second maximum; minimum distance 0.4 s.
 3. **Recording quality.** Exclude a recording if the median correlation between each QRS complex (100 ms each side) and the median complex is below 0.90.
-4. **Interval artefacts.** Flag an RR interval if it is below 300 ms, above 2,000 ms, or differs by more than 30% from the median of the 11 intervals centred on it.
+4. **Interval artefacts.** Flag an RR interval if it is below 300 ms, above 2,000 ms, or differs by more than 30% from the median of the 11 intervals centred on it (all intervals enter the median; the window is shortened at the start and end of the recording).
 5. Exclude a recording if more than 5% of intervals are flagged or fewer than 60 valid intervals remain.
 6. **RMSSD.** A successive difference is used only if both intervals are valid and consecutive in the original sequence. Intervals on either side of a flagged interval are never joined. The result is natural-log transformed.
 
 ## 5. EEG and HEP processing
 
 - **Reference:** linked mastoids, as recorded.
-- **Filter:** 0.1 to 30 Hz. ICA is fitted on a copy high-passed at 1 Hz.
-- **ICA:** remove ocular components (MNE `find_bads_eog`) and cardiac components (MNE `find_bads_ecg`, method `correlation`: absolute Pearson correlation between the component and `Erbs` of at least 0.5). Default threshold for ocular components; at most 2 cardiac components (highest scores). ICA algorithm FastICA, random seed 1. The ocular reference signals are the bipolar derivations `VPVA` minus `VNVB` and `HPHL` minus `HNHR`.
+- **Filter:** 0.1 to 30 Hz (MNE default zero-phase FIR). ICA is fitted on a copy high-passed at 1 Hz.
+- **ICA:** remove ocular components (MNE `find_bads_eog`) and cardiac components (MNE `find_bads_ecg`, method `correlation`: absolute Pearson correlation between the component and `Erbs` of at least 0.5). Default threshold for ocular components; at most 2 cardiac components (highest scores). ICA algorithm FastICA on the 26 EEG channels, default number of components, random seed 1, at most 1,000 iterations. A recording whose processing fails with an error is excluded and counted in the participant flow. The ocular reference signals are the bipolar derivations `VPVA` minus `VNVB` and `HPHL` minus `HNHR`.
 - **Epochs:** -200 to 600 ms around the R peak, no baseline correction. Reject epochs exceeding 150 microvolts peak to peak at the analysis channels.
 - **HEP measure:** signed mean amplitude, 400 to 500 ms, averaged over Fz, FCz, Cz, F4 and FC4.
 - **Overlap rule:** keep a beat only if the following RR interval is at least 700 ms. This criterion is intended to reduce potential contamination from the subsequent cardiac cycle, including the next P wave. It does not guarantee complete elimination of such overlap.
 - **Minimum data:** at least 50 retained epochs per participant.
-- **Reliability:** retained epochs of each participant are split into odd and even by temporal order, dropping the last epoch when the count is odd so that both halves have equal length; the ROI mean at 400 to 500 ms is computed for each half; the Pearson correlation across participants is Spearman-Brown corrected. A 95% CI comes from 5,000 bootstrap resamples of participants. The .60 rule applies to the point estimate. Reliability is computed in the same final analytic sample as H1. It describes consistency of differences between participants, not the absolute accuracy of one participant's HEP.
+- **Reliability:** retained epochs of each participant are split into odd and even by temporal order, dropping the last epoch when the count is odd so that both halves have equal length; the ROI mean at 400 to 500 ms is computed for each half; the Pearson correlation across participants is Spearman-Brown corrected. A 95% CI comes from 5,000 bootstrap resamples of participants. The .60 rule applies to the point estimate. Reliability is computed in the same final analytic sample as H1. It describes consistency of differences between participants, not the absolute accuracy of one participant's HEP. Neighbouring beats share slow noise, so the odd/even estimate may be too high; the Spearman-Brown corrected correlation between the first and second half of the retained epochs is also reported, descriptively. It does not change the .60 rule.
 - **ECG_R_amplitude:** median over retained beats of the `Erbs` value at the R-peak sample, after inversion and the same 0.1 to 30 Hz filter as the EEG, no baseline correction, in microvolts.
 
 ## 6. Statistical models
@@ -94,7 +96,7 @@ If split-half reliability of the HEP is below .60, the H1 result is reported as 
 These checks assess measurement validity and artefact sensitivity. They do not replace or modify the primary H1 test. Checks 1 to 3 use no questionnaire data and are run before H1.
 
 1. **ICA effect.** Compare grand-average HEP waveforms and 400 to 500 ms topographies before and after ICA component removal. Report the distribution across participants of the change in ROI amplitude and of the number of components removed, so that opposite changes are not hidden by averaging. Before and after are computed on the same retained beats.
-2. **Surrogate R peaks.** In each recording, shift the whole R-peak series, with its beat-retention flags, circularly by a random offset of at least 10 s. Redraw offsets for which the median distance from surrogate to nearest true R peak is below 100 ms. Discard events whose epoch crosses the recording boundary and apply the same amplitude rejection. In replicate k, average each participant's surrogate epochs, then average across participants. Use 1,000 replicates (seed 1), the same participant set in every replicate, and the same epoch rejection criteria as the observed analysis. Report where the observed group-mean ROI amplitude at 400 to 500 ms falls in this distribution, with a two-sided Monte Carlo p value computed with the add-one rule. This is a diagnostic of time-locking; it cannot separate neural activity from cardiac field artefact.
+2. **Surrogate R peaks.** In each recording, shift the whole R-peak series, with its beat-retention flags, circularly by a random offset of at least 10 s. Redraw offsets for which the median distance from surrogate to nearest true R peak is below 100 ms. Discard events whose epoch crosses the recording boundary and apply the same amplitude rejection. In replicate k, average each participant's surrogate epochs, then average across participants. Use 1,000 replicates (seed 1), the same participant set in every replicate, and the same epoch rejection criteria as the observed analysis. Report where the observed group-mean ROI amplitude at 400 to 500 ms falls in this distribution, with a two-sided Monte Carlo p value: (1 + number of replicates at least as far from the surrogate mean as the observed value) divided by (1 + number of replicates). Participants are weighted equally. A participant with no accepted surrogate epoch in a replicate is left out of that replicate only. This is a diagnostic of time-locking; it cannot separate neural activity from cardiac field artefact.
 3. **ECG and HEP waveform-shape similarity (descriptive only; not a measure of artefact).** Pearson correlation between each participant's mean HEP (ROI average) and mean ECG waveform: over -200 to 600 ms (primary descriptive measure) and over 400 to 500 ms (secondary). Report median and interquartile range. Scalp EEG and the `Erbs` ECG are not the same spatial signal, so neither low nor high similarity proves or excludes cardiac contamination. No participant is excluded on it.
 4. **ECG window covariate.** Repeat the H1 model adding ECG_window_amplitude: the signed mean `Erbs` amplitude at 400 to 500 ms (same inversion and filter, averaged over retained beats, in microvolts). It is added to ECG_R_amplitude, not substituted for it. Report the correlation between the two and their variance inflation factors.
 5. **Interpretation rule.** If adding this covariate changes the conclusion category in the table in section 6, H1 is reported as sensitive to cardiac artefact. The covariate may also carry real cardiac physiology, so it is not treated as a definitive artefact correction.
@@ -107,7 +109,8 @@ These checks assess measurement validity and artefact sensitivity. They do not r
 4. Average reference.
 5. Excluding participants marked HEALTHY.
 6. DASS-42 subsample, adding depression and anxiety scores as covariates.
-7. After registration (exploratory): relation of retained epoch count and proportion to heart rate, lnRMSSD, HEP amplitude and neuroticism. It cannot change the exclusion rules.
+7. HEP computed without removing any ICA component, on the same beats.
+8. After registration (exploratory): relation of retained epoch count and proportion to heart rate, lnRMSSD, HEP amplitude and neuroticism. It cannot change the exclusion rules. The percentage of beats with following RR below 700 ms is also reported.
 
 ## 9. Power (simulation, `power_simulation.py`)
 

@@ -87,8 +87,8 @@ def show(label, r):
             f"95% CI [{r['ci95'][0]:+.3f}, {r['ci95'][1]:+.3f}]")
 
 
-def reliability(data):
-    odd, even = data["hep_odd"].to_numpy(), data["hep_even"].to_numpy()
+def reliability(data, first="hep_odd", second="hep_even"):
+    odd, even = data[first].to_numpy(), data[second].to_numpy()
     def spearman_brown(i):
         r = np.corrcoef(odd[i], even[i])[0, 1]
         return 2 * r / (1 + r)
@@ -127,6 +127,8 @@ def main():
     if value < 0.60:
         verdict = "Inconclusive (HEP reliability below .60)"
     out += [f"HEP split-half reliability: {value:.2f} [{interval[0]:.2f}, {interval[1]:.2f}]",
+            "First/second half reliability (descriptive): "
+            f"{reliability(main_set, 'hep_first', 'hep_second')[0]:.2f}",
             "", "CONFIRMATORY", show("H1", h1), "H1 conclusion: " + verdict]
 
     out += ["", "EXPLORATORY", show("H2 (three-way)", estimate(
@@ -147,6 +149,7 @@ def main():
             subset = subset[subset["status"].isin(["ok", "eeg: fewer than 50 epochs"])].copy()
             subset["ecg_r_amplitude"] = subset[f"ecg_r_{name}"]  # from this variant's beats
             out.append(show(f"Sensitivity {name}", estimate(subset, hep=f"hep_{name}")))
+    out.append(show("Sensitivity without any ICA removal", estimate(main_set, hep="hep_before_ica")))
     out.append(show("Sensitivity without HEALTHY", estimate(main_set[~main_set["healthy"]])))
     keep = h1["cooks"] <= 4 / h1["n"]
     used = main_set.loc[h1["X"].index]

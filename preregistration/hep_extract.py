@@ -220,6 +220,8 @@ def process(path, participant_id):
             continue
         even = amplitude[:len(amplitude) // 2 * 2]
         row["hep_odd"], row["hep_even"] = even[0::2].mean(), even[1::2].mean()
+        half = len(amplitude) // 2
+        row["hep_first"], row["hep_second"] = amplitude[:half].mean(), amplitude[-half:].mean()
         beats = cut(ecg[None, :], events, pre, post)[:, 0]
         row["ecg_r_amplitude"] = float(np.median(ecg[events]))
         row["ecg_window_amplitude"] = float(beats[:, window].mean())
@@ -258,6 +260,8 @@ def validation_summary(table):
              f"Two-sided Monte Carlo p: {p:.4f}",
              "ICA change in ROI amplitude (uV), quartiles: "
              + " ".join(f"{v:.3f}" for v in change.quantile([0.25, 0.5, 0.75]))]
+    lines.append("Percent of beats with following RR below 700 ms, quartiles: "
+                 + " ".join(f"{v:.1f}" for v in ok["percent_rr_below_700"].quantile([0.25, 0.5, 0.75])))
     for name in ["n_eog_components", "n_ecg_components"]:
         lines.append(f"{name} (number: participants): {ok[name].value_counts().sort_index().to_dict()}")
     for name in ["shape_r_full", "shape_r_window"]:
