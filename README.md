@@ -8,9 +8,9 @@ A secondary analysis of the TDBRAIN database (van Dijk et al., 2022).
 
 | Step | State |
 |---|---|
-| Analysis plan | Draft, not yet registered |
+| Analysis plan | [Preregistered on OSF](https://osf.io/9x5vj) on 30 December 2026 |
 | Extraction and analysis code | Written, tested on synthetic data only |
-| External review | Not yet received |
+| External review | No external human review |
 | Results | None. No hypothesis test has been run |
 
 ## Contents
