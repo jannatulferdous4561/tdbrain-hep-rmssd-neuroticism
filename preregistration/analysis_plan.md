@@ -1,6 +1,6 @@
 # Analysis plan: heartbeat-evoked potentials, vagal tone and neuroticism (TDBRAIN V3.2)
 
-**Status: DRAFT. Not yet registered. No hypothesis test has been run.**
+**Status: version prepared for OSF preregistration. No hypothesis test had been run when it was written.**
 
 ## 1. What had been seen before writing this plan
 
