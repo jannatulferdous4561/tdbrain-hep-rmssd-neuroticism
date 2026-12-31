@@ -23,3 +23,8 @@ The figure of 742 came from an earlier count that appears not to have been restr
 
 - Some recordings produced a FastICA convergence warning during extraction. The registered rule excludes only processing errors, so these recordings were kept.
 - The DASS-42 sensitivity analysis has not been run yet. Its code will be written and published before it is run.
+
+## 2026-12-31: DASS-42 sensitivity analysis
+
+- The plan said depression and anxiety items would be scored with the published DASS-42 key. The participant spreadsheet contains scale scores (`DASS42_Depression`, `DASS42_Anxiety`) and no items, so the provided scores are used.
+- The code (`dass_sensitivity.py`) was written after the H1 result was known and before this analysis was run. The model follows the preregistered description. The same subsample without the DASS covariates is also reported, for comparison only.
