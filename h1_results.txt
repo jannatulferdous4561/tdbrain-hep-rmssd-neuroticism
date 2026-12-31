@@ -1,0 +1,42 @@
+Registration: https://osf.io/9x5vj
+Eligible: 733, final sample: 623
+HEP split-half reliability: 0.67 [0.56, 0.74]
+First/second half reliability (descriptive): 0.33
+
+CONFIRMATORY
+H1: n=623 beta=+0.016 p=0.7419 90% CI [-0.064, +0.096] 95% CI [-0.079, +0.111]
+H1 conclusion: No practically meaningful interaction
+VIF H1: hep=1.01, rmssd=1.26, hep_x_rmssd=1.01, age=1.26, sex=1.01, ecg_r=1.03
+
+EXPLORATORY
+H2 (three-way): n=623 beta=-0.050 p=0.3497 90% CI [-0.137, +0.038] 95% CI [-0.154, +0.054]
+VIF H2: hep=1.05, rmssd=1.27, hep_x_rmssd=1.02, consc=1.11, hep_x_consc=1.16, rmssd_x_consc=1.07, hep_x_rmssd_x_consc=1.14, age=1.32, sex=1.02, ecg_r=1.03
+H1 + ECG window covariate: n=623 beta=+0.016 p=0.7426 90% CI [-0.064, +0.096] 95% CI [-0.079, +0.111]
+Cardiac artefact sensitivity: conclusion category unchanged
+Correlation between the two ECG covariates: -0.10
+VIF H1 + ECG window covariate: hep=1.01, rmssd=1.26, hep_x_rmssd=1.01, age=1.26, sex=1.01, ecg_r=1.04, ecg_window_amplitude=1.02
+Sensitivity w350_450: n=669 beta=+0.011 p=0.7578 90% CI [-0.047, +0.069] 95% CI [-0.058, +0.080]
+Sensitivity w200_300: n=623 beta=-0.002 p=0.9597 90% CI [-0.079, +0.074] 95% CI [-0.093, +0.089]
+Sensitivity w350_500: n=623 beta=+0.034 p=0.4303 90% CI [-0.037, +0.104] 95% CI [-0.050, +0.118]
+Sensitivity baseline: n=623 beta=-0.046 p=0.2486 90% CI [-0.111, +0.019] 95% CI [-0.123, +0.032]
+Sensitivity avgref: n=623 beta=+0.047 p=0.0577 90% CI [+0.006, +0.088] 95% CI [-0.002, +0.096]
+Sensitivity without any ICA removal: n=623 beta=+0.016 p=0.7394 90% CI [-0.063, +0.096] 95% CI [-0.079, +0.111]
+Sensitivity without HEALTHY: n=602 beta=-0.011 p=0.8355 90% CI [-0.099, +0.077] 95% CI [-0.116, +0.094]
+Sensitivity without high Cook's distance: n=597 beta=-0.008 p=0.8219 90% CI [-0.069, +0.053] 95% CI [-0.081, +0.064]
+
+Excluded and included participants with usable ECG (means):
+            age  heart_rate  ln_rmssd  neuroticism
+included                                          
+False     41.30       94.48      2.39        43.31
+True      42.48       69.90      3.23        40.52
+included  sex
+False     0       41
+          1       33
+True      1      316
+          0      307
+
+Retained epochs, Spearman correlations:
+  n_primary with heart_rate: +0.53
+  n_primary with ln_rmssd: -0.37
+  n_primary with hep_primary: +0.10
+  n_primary with neuroticism: -0.01

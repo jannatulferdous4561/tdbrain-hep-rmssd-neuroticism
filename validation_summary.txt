@@ -1,0 +1,11 @@
+Usable recordings: 623
+Observed group mean, 400-500 ms (uV): 0.311
+Surrogate mean and 95% range (uV): 0.130 [0.077, 0.183], replicates: 1000
+Two-sided Monte Carlo p: 0.0010
+ICA change in ROI amplitude (uV), quartiles: -0.194 0.000 0.295
+Percent of beats with following RR below 700 ms, quartiles: 0.0 0.0 0.8
+n_eog_components (number: participants): {0.0: 51, 1.0: 130, 2.0: 348, 3.0: 88, 4.0: 6}
+n_ecg_components (number: participants): {0.0: 598, 1.0: 25}
+shape_r_full, quartiles: -0.59 -0.41 -0.23
+shape_r_window, quartiles: -0.50 -0.11 0.33
+Recordings with R peaks detected on a negative deflection: 9
