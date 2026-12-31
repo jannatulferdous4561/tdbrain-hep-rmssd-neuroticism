@@ -11,7 +11,7 @@ A secondary analysis of the TDBRAIN database (van Dijk et al., 2022).
 | Analysis plan | [Preregistered on OSF](https://osf.io/9x5vj) on 30 December 2026 |
 | Extraction and analysis code | Tested on synthetic data, then run on TDBRAIN (30 and 31 December 2026) |
 | External review | No external human review |
-| Results | Preregistered H1 and H2 run. DASS-42 sensitivity analysis not yet run |
+| Results | Preregistered H1, H2 and sensitivity analyses run |
 
 ## Results
 
@@ -21,6 +21,8 @@ Final sample: 623 of 733 eligible participants.
 
 **H2 (exploratory).** Three-way interaction with conscientiousness: beta = -0.050, p = .35, 95% CI [-0.154, 0.054].
 
+**DASS-42 subsample (sensitivity).** Adding depression and anxiety scores (n = 332): beta = 0.021, p = .70, 90% CI [-0.071, 0.114]. In this smaller sample the interval crosses the bound, so this analysis on its own is inconclusive. It does not change the H1 conclusion.
+
 Read these with the following limits:
 
 - HEP split-half reliability was .67 (odd/even), but the first-half versus second-half estimate was only .33. The HEP may not be stable over the recording, and noise would shrink an interaction towards zero.
@@ -28,7 +30,7 @@ Read these with the following limits:
 - The 74 participants with usable ECG but not included had a higher mean heart rate (94 vs 70), lower lnRMSSD (2.39 vs 3.23) and higher neuroticism (43.3 vs 40.5). The result may not apply to people with fast heart rates.
 - Small effects below the 0.10 bound are not ruled out.
 
-Full output: `h1_results.txt` and `validation_summary.txt`.
+Full output: `h1_results.txt`, `dass_results.txt` and `validation_summary.txt`. Changes from the plan are listed in `DEVIATIONS.md`.
 
 ## Contents
 
@@ -38,12 +40,12 @@ Full output: `h1_results.txt` and `validation_summary.txt`.
 | `power_simulation.py` | Power and equivalence simulation (no participant data) |
 | `hep_extract.py` | ECG and EEG processing, HEP extraction and validation checks |
 | `h1_analysis.py` | Confirmatory and exploratory models; to be run only after registration |
+| `dass_sensitivity.py` | DASS-42 sensitivity analysis |
 
-The DASS-42 sensitivity analysis described in the plan is not yet in the code.
 
 ## Running
 
-Requires Python with `mne`, `numpy`, `scipy`, `pandas`, `openpyxl`, `scikit-learn` and `matplotlib`. Set `DATA_ROOT` in `hep_extract.py` to the local TDBRAIN folder, then run `hep_extract.py` followed by `h1_analysis.py`.
+Requires Python with `mne`, `numpy`, `scipy`, `pandas`, `openpyxl`, `scikit-learn` and `matplotlib`. Set `DATA_ROOT` in `hep_extract.py` to the local TDBRAIN folder, then run `hep_extract.py` followed by `h1_analysis.py` and `dass_sensitivity.py`.
 
 ## Data
 

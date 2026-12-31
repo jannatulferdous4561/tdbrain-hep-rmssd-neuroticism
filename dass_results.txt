@@ -1,0 +1,5 @@
+DASS-42 subsample: 332 of 623 participants
+Sensitivity 6, H1 + depression and anxiety: n=332 beta=+0.021 p=0.7046 90% CI [-0.071, +0.114] 95% CI [-0.089, +0.132]
+Category by the H1 rule (does not change the H1 conclusion): Inconclusive
+VIF sensitivity 6: hep=1.08, rmssd=1.23, hep_x_rmssd=1.09, age=1.22, sex=1.03, ecg_r=1.07, dass_depression=1.69, dass_anxiety=1.63
+Same subsample without DASS covariates (comparison, not preregistered): n=332 beta=+0.003 p=0.9706 90% CI [-0.127, +0.133] 95% CI [-0.152, +0.158]
