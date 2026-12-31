@@ -9,9 +9,26 @@ A secondary analysis of the TDBRAIN database (van Dijk et al., 2022).
 | Step | State |
 |---|---|
 | Analysis plan | [Preregistered on OSF](https://osf.io/9x5vj) on 30 December 2026 |
-| Extraction and analysis code | Written, tested on synthetic data only |
+| Extraction and analysis code | Tested on synthetic data, then run on TDBRAIN (30 and 31 December 2026) |
 | External review | No external human review |
-| Results | None. No hypothesis test has been run |
+| Results | Preregistered H1 and H2 run. DASS-42 sensitivity analysis not yet run |
+
+## Results
+
+Final sample: 623 of 733 eligible participants.
+
+**H1 (confirmatory).** HEP x lnRMSSD on neuroticism: standardised beta = 0.016, p = .74, 90% CI [-0.064, 0.096]. The interval lies within the preregistered bounds of -0.10 to 0.10, so the registered conclusion is: no practically meaningful interaction.
+
+**H2 (exploratory).** Three-way interaction with conscientiousness: beta = -0.050, p = .35, 95% CI [-0.154, 0.054].
+
+Read these with the following limits:
+
+- HEP split-half reliability was .67 (odd/even), but the first-half versus second-half estimate was only .33. The HEP may not be stable over the recording, and noise would shrink an interaction towards zero.
+- A cardiac ICA component was removed in only 25 of 623 recordings, so cardiac field artefact is likely to remain.
+- The 74 participants with usable ECG but not included had a higher mean heart rate (94 vs 70), lower lnRMSSD (2.39 vs 3.23) and higher neuroticism (43.3 vs 40.5). The result may not apply to people with fast heart rates.
+- Small effects below the 0.10 bound are not ruled out.
+
+Full output: `h1_results.txt` and `validation_summary.txt`.
 
 ## Contents
 
